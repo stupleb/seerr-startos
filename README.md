@@ -58,7 +58,7 @@ Seerr keeps everything in one directory, mounted from the `main` volume.
 
 The `chown` oneshot gives `/app/config` to `node:node` on every start.
 
-While Radarr or Sonarr is connected and installed, `seerr-sub` also mounts the `share/` directory of that app's `startos` volume, read-only, at `/mnt/radarr` or `/mnt/sonarr`. Each app publishes its API key there as `api-key`.
+While Radarr or Sonarr is connected and installed, `seerr-sub` also mounts that app's `public` volume, read-only, at `/mnt/radarr` or `/mnt/sonarr`. Each app publishes its API key there as `api-key`.
 
 ## File Models
 
@@ -88,7 +88,7 @@ All four are optional. Jellyfin is declared while Seerr uses Jellyfin on this se
 | Radarr     | no       | `primary`     | Approved movie requests are sent to it to download                                                                                    |
 | Sonarr     | no       | `primary`     | Approved TV requests are sent to it to download                                                                                       |
 
-Jellyfin and ntfy mount nothing; Radarr and Sonarr are read through their `share/` directory, as above. Seerr reaches Radarr and Sonarr on the StartOS bridge over HTTP with the key each publishes, which is the key it uses itself. Seerr reaches Jellyfin, on the StartOS bridge or at the address given, with the API key Seerr created in Jellyfin during **Connect Jellyfin**; that key appears in Jellyfin's **API Keys** as `Seerr`. Uninstalling Seerr deletes that key from Jellyfin, at the address in `settings.json` for Jellyfin on another server, and revokes its ntfy account, when each is reachable; a failure is logged and the uninstall goes on, leaving the key to be deleted under Jellyfin's **API Keys** by hand.
+Jellyfin and ntfy mount nothing; Radarr and Sonarr are read through their `public` volume, as above, which Radarr has from 6.4.4.10685:6 and Sonarr from 4.0.20.3014:7. Seerr reaches Radarr and Sonarr on the StartOS bridge over HTTP with the key each publishes, which is the key it uses itself. Seerr reaches Jellyfin, on the StartOS bridge or at the address given, with the API key Seerr created in Jellyfin during **Connect Jellyfin**; that key appears in Jellyfin's **API Keys** as `Seerr`. Uninstalling Seerr deletes that key from Jellyfin, at the address in `settings.json` for Jellyfin on another server, and revokes its ntfy account, when each is reachable; a failure is logged and the uninstall goes on, leaving the key to be deleted under Jellyfin's **API Keys** by hand.
 
 ## Network Access and Interfaces
 

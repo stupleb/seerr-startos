@@ -35,13 +35,13 @@ export const arrs = {
     name: 'Radarr',
     hostId: radarrHostId,
     port: radarrPort,
-    versionRange: '>=6.4.4.10685:0',
+    versionRange: '>=6.4.4.10685:6',
   },
   sonarr: {
     name: 'Sonarr',
     hostId: sonarrHostId,
     port: sonarrPort,
-    versionRange: '>=4.0.20.3014:0',
+    versionRange: '>=4.0.20.3014:7',
   },
 } as const
 export type ArrId = keyof typeof arrs
@@ -89,8 +89,8 @@ export function arrBridgeAddress(effects: T.Effects, id: ArrId) {
 export function mountArr(mounts: typeof seerrMounts, id: ArrId) {
   return mounts.mountDependency<typeof radarrManifest | typeof sonarrManifest>({
     dependencyId: id,
-    volumeId: 'startos',
-    subpath: 'share',
+    volumeId: 'public',
+    subpath: null,
     mountpoint: `/mnt/${id}`,
     readonly: true,
   })
