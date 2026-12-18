@@ -66,14 +66,15 @@ Two files: Seerr's own settings, of which the package re-asserts a few keys, and
 
 **`settings.json`** (`main` volume, JSON) belongs to Seerr, which creates it on first run and rewrites all of it whenever a setting changes. `main.ts` merges these keys in before every start, so editing them in Seerr's UI or by hand doesn't survive a restart:
 
-- `jellyfin.ip`, `jellyfin.port`, `jellyfin.useSsl`, `jellyfin.urlBase`, only for Jellyfin on this server: its address on the StartOS bridge (`10.0.3.1` and its assigned port). It is written only while that address resolves, so it heals after Jellyfin is reinstalled on another port.
+- `jellyfin.ip`, `jellyfin.port`, `jellyfin.useSsl`, `jellyfin.urlBase`, only for Jellyfin on this server: its address on the StartOS bridge (`startos.internal` and its assigned port). It is written only while that address resolves, so it heals after Jellyfin is reinstalled on another port.
+- `main.applicationUrl` (**Application URL** under **Settings → General**): the address chosen with **Set Primary URL**, without a trailing slash, while its hostname is one of the `ui` interface's addresses; when only that hostname's port or scheme has changed, the interface's address on the same hostname. Until an address is chosen, and while the chosen hostname is gone, the key is left as it is, so an address StartOS doesn't serve can be set in Seerr's UI. A chosen hostname that comes back is written again.
 - `main.versionCheck`: `false`, since updates come from StartOS.
 - `notifications.agents.email`: `enabled`, `emailFrom`, `smtpHost`, `smtpPort`, `secure`, `requireTls`, `ignoreTls`, `authUser`, `authPass` and `userEmailRequired` follow **Configure SMTP**, and are blanked or off while it is off. `senderName` is written only when the From address carries a name. The other email options are Seerr's.
 - In `radarr` and `sonarr`, only for the server **Connect Radarr and Sonarr** created: `hostname`, `port`, `apiKey`, `useSsl` and `baseUrl` follow that app's bridge address and published API key, so the server heals after the app is reinstalled or moves port. They are skipped while the app is uninstalled or its key can't be read. That server's profile, folder and other options, and every other server in the lists, are Seerr's.
 
 For Jellyfin on another server, **Connect Jellyfin** writes the address once; after that it is Seerr's, changed under **Settings → Jellyfin** or by **Update Jellyfin Address**, which writes it while Seerr is stopped. That action also reads `jellyfin.serverId`, which Seerr records at setup. Everything else in the file, including Jellyfin's **External URL** and the ntfy agent, is Seerr's alone. **Connect ntfy** and **Disconnect ntfy** change the ntfy agent through Seerr's API while it runs.
 
-**`store.json`** (`startos` volume) holds the **Configure SMTP** selection (`smtp`), the ntfy topic Seerr is connected to (`ntfyTopic`, `null` when not connected), whether Seerr uses Jellyfin on another server (`remoteJellyfin`), saved before **Connect Jellyfin** signs in, and the Seerr server id **Connect Radarr and Sonarr** created for each app (`arrServers.radarr`, `arrServers.sonarr`, `null` when not connected).
+**`store.json`** (`startos` volume) holds the **Configure SMTP** selection (`smtp`), the address chosen with **Set Primary URL** (`primaryUrl`, `null` until one is chosen), the ntfy topic Seerr is connected to (`ntfyTopic`, `null` when not connected), whether Seerr uses Jellyfin on another server (`remoteJellyfin`), saved before **Connect Jellyfin** signs in, and the Seerr server id **Connect Radarr and Sonarr** created for each app (`arrServers.radarr`, `arrServers.sonarr`, `null` when not connected).
 
 **`jellyfin-ca.crt`** (`main` volume, PEM) is the root CA pasted into **Connect Jellyfin** or **Update Jellyfin Address**. While it exists, Seerr starts with `NODE_EXTRA_CA_CERTS` pointing at it, which adds it to the public roots Seerr trusts.
 
@@ -88,7 +89,7 @@ All four are optional. Jellyfin is declared while Seerr uses Jellyfin on this se
 | Radarr     | no       | `primary`     | Approved movie requests are sent to it to download                                                                                    |
 | Sonarr     | no       | `primary`     | Approved TV requests are sent to it to download                                                                                       |
 
-Jellyfin and ntfy mount nothing; Radarr and Sonarr are read through their `public` volume, as above, which Radarr has from 6.4.4.10685:6 and Sonarr from 4.0.20.3014:7. Seerr reaches Radarr and Sonarr on the StartOS bridge over HTTP with the key each publishes, which is the key it uses itself. Seerr reaches Jellyfin, on the StartOS bridge or at the address given, with the API key Seerr created in Jellyfin during **Connect Jellyfin**; that key appears in Jellyfin's **API Keys** as `Seerr`. Uninstalling Seerr deletes that key from Jellyfin, at the address in `settings.json` for Jellyfin on another server, and revokes its ntfy account, when each is reachable; a failure is logged and the uninstall goes on, leaving the key to be deleted under Jellyfin's **API Keys** by hand.
+Jellyfin and ntfy mount nothing; Radarr and Sonarr are read through their `public` volume, as above. Seerr reaches Radarr and Sonarr on the StartOS bridge over HTTP with the key each publishes, which is the key it uses itself. Seerr reaches Jellyfin, on the StartOS bridge or at the address given, with the API key Seerr created in Jellyfin during **Connect Jellyfin**; that key appears in Jellyfin's **API Keys** as `Seerr`. Uninstalling Seerr deletes that key from Jellyfin, at the address in `settings.json` for Jellyfin on another server, and revokes its ntfy account, when each is reachable; a failure is logged and the uninstall goes on, leaving the key to be deleted under Jellyfin's **API Keys** by hand.
 
 ## Network Access and Interfaces
 
@@ -104,7 +105,7 @@ Seerr needs outbound internet to reach TMDB (catalogue data and images, through 
 
 The package replaces Seerr's setup wizard with **Connect Jellyfin**, because whoever finishes the wizard becomes the owner, and the wizard accepts any media server on the network.
 
-1. Install raises a critical task for **Connect Jellyfin**, so Seerr can't start yet, and an optional one for **Configure SMTP**.
+1. Install raises a critical task for **Connect Jellyfin**, so Seerr can't start yet, an important one for **Set Primary URL**, and an optional one for **Configure SMTP**.
 2. For Jellyfin on another server, the action first checks the address answers as Jellyfin, with the pasted root CA trusted, and fails before starting anything if not.
 3. The action starts a private Seerr bound to `127.0.0.1`, signs in to Jellyfin with the administrator's credentials, switches on every Jellyfin library, and marks setup finished. Seerr creates its owner account from that Jellyfin user and an API key for itself in Jellyfin.
 4. The task clears, the action hides, and Seerr can start. The owner signs in with their Jellyfin username and password.
@@ -113,10 +114,11 @@ The owner is Seerr's user 1. Seerr won't delete it, only it can delete other adm
 
 ## Actions
 
-Six actions. **Connect Jellyfin** is hidden once setup is finished, and **Update Jellyfin Address** is shown only after setup with Jellyfin on another server.
+Seven actions. **Connect Jellyfin** is hidden once setup is finished, and **Update Jellyfin Address** is shown only after setup with Jellyfin on another server.
 
 - **Connect Jellyfin**: run once, when the task asks. Once setup is finished it refuses to run, even from `start-cli`, which can run a hidden action. Takes about ten seconds while a temporary Seerr starts; if that Seerr hasn't answered within 80 seconds, the action fails with "Seerr did not start" and the log shows why. It creates the owner account, Seerr's Jellyfin API key and the library list in `settings.json` and the database. **Jellyfin Server** picks Jellyfin on this server or at an address; an address must start with `http://` or `https://` and must not use a `.local` name, and a pasted root CA must be a CA certificate in PEM form, though line breaks lost in pasting don't matter. A wrong password, a non-administrator account, an untrusted certificate or an unreachable Jellyfin fails with that reason, and the action can simply be run again; a retry after a partial failure writes the newly chosen address over the saved one. If Jellyfin has no library or Seerr can't read them, setup still finishes, with none switched on, and the result says to sync them under **Settings → Jellyfin**; the reason is in the log. The owner's email is their Jellyfin username until they add an address.
 - **Update Jellyfin Address**: for Jellyfin on another server, while Seerr is stopped, after that server's IP address, Jellyfin's port or its root CA changes. Prefilled with the address in `settings.json`. It checks the new address answers as Jellyfin, trusting the pasted root CA or else the current one, and that the server ID matches `jellyfin.serverId`; then it writes the address into `settings.json` and replaces `jellyfin-ca.crt` when one was pasted. A different Jellyfin server is refused.
+- **Set Primary URL**: after install (the important task), or when the links in Seerr's notifications and emails should name a different address, usually the one its users reach it at. It offers the `ui` interface's addresses, with the current choice selected if there is one, stores the choice, and points **Open UI** at it. A running Seerr restarts to write it into **Application URL**. Safe to repeat.
 - **Connect Radarr and Sonarr**: while Seerr is running, once Radarr or Sonarr on this server has a library folder. Prefilled with the apps already connected. For each app ticked and not yet in Seerr, it reads the app's quality profiles and root folders from the app's own API, then adds a server to Seerr through `POST /settings/radarr` or `/settings/sonarr` named `Radarr (StartOS)` or `Sonarr (StartOS)`, with the `HD-1080p` profile (or the app's first), its first root folder, and as the default server unless Seerr already has a non-4K default. Movies are requested at minimum availability `released`; series as standard, without season folders, monitoring new seasons. The result lists each server's profile and folder; all of it can be changed under **Settings → Services**. For each app unticked, it deletes that server from Seerr; requests already sent stay in the app. Seerr restarts once the action has changed anything, to mount or unmount the app's key. It refuses with "Install … on this server first", "Seerr could not reach …" (not running, not set up, or its key unreadable) or "… has no library folder yet", and reports "Nothing changed." when there is nothing to do. A server deleted in Seerr's UI is recreated when its app is still ticked.
 - **Connect ntfy**: when the user wants push notifications. Calls ntfy's `provision-publisher` for the chosen topic, then turns on Seerr's ntfy agent with that publish URL and token, keeping any event types already chosen (default: request pending approval, request automatically approved). Running it again mints a new token and keeps earlier topic grants. The user still has to grant their own ntfy user read access to the topic in ntfy.
 - **Disconnect ntfy**: turns the ntfy agent off and clears its token, then revokes Seerr's ntfy account when ntfy is installed.
@@ -124,9 +126,10 @@ Six actions. **Connect Jellyfin** is hidden once setup is finished, and **Update
 
 ## Tasks
 
-Two tasks, both raised by the package itself.
+Three tasks, all raised by the package itself.
 
 - **Connect Jellyfin** (critical): raised on every init while `public.initialized` in `settings.json` is not `true`, which is the state of every fresh install. It blocks Seerr from starting. It is cleared as soon as `public.initialized` turns `true`, near the end of the action, so a run that fails after that point still leaves Seerr ready to start. It does not return unless the volume loses Seerr's settings.
+- **Set Primary URL** (important): raised on install, and while the chosen address's hostname is no longer one of the interface's, for example after a domain is removed. It is not raised on an update, nor again while no address has been chosen, so a dismissed install task stays dismissed. Meanwhile **Application URL** keeps what it holds, and **Open UI** opens the address StartOS picks. The task doesn't pre-select an address. It clears by itself when that hostname returns, or when the action picks an address.
 - **Configure SMTP** (optional): raised once, on install. Running the action clears it, whatever is chosen; it never returns.
 
 ## Health Checks
@@ -145,7 +148,7 @@ A restore brings back the owner, users, requests, settings and the stored root C
 ## Limitations and Differences
 
 1. Seerr's setup wizard is never shown. Jellyfin is the only media server the package sets up; Plex and Emby aren't available.
-2. Email settings in Seerr's UI are replaced on every start by **Configure SMTP**.
+2. Email settings in Seerr's UI are replaced on every start by **Configure SMTP**, and **Application URL** by **Set Primary URL** once an address is chosen there. **Set Primary URL** offers only the `ui` interface's addresses. An address StartOS doesn't serve, such as a domain behind a proxy of the user's own, goes in Seerr's **Application URL** instead, and stays there only while no address is chosen.
 3. **Connect Radarr and Sonarr** connects only the Radarr and Sonarr on this server, with one non-4K server each. Instances elsewhere, 4K servers and anime settings are added under **Settings → Services** and aren't maintained by the package. Without Radarr or Sonarr, requests stay approved until the title appears in a Jellyfin library scan.
 4. The update check against GitHub is off.
 5. Libraries added to Jellyfin after setup stay off until synced and switched on under **Settings → Jellyfin**.
@@ -169,6 +172,7 @@ file_models:
   - settings.json
   - store.json
 startos_managed_env_vars:
+  - LOG_LEVEL
   - NODE_EXTRA_CA_CERTS
 dependencies:
   [jellyfin (optional), ntfy (optional), radarr (optional), sonarr (optional)]
@@ -177,12 +181,14 @@ interfaces:
 actions:
   - connect-jellyfin
   - update-jellyfin-address
+  - set-primary-url
   - connect-arrs
   - connect-ntfy
   - disconnect-ntfy
   - configure-smtp
 tasks:
   - { action: connect-jellyfin, severity: critical }
+  - { action: set-primary-url, severity: important }
   - { action: configure-smtp, severity: optional }
 health_checks:
   - primary

@@ -22,6 +22,8 @@ import { i18n } from './i18n'
 import { sdk } from './sdk'
 
 export const uiPort = 5055
+export const uiHostId = 'main'
+export const uiInterfaceId = 'ui'
 export const configDir = '/app/config'
 export const seerrCommand: [string, ...string[]] = ['node', 'dist/index.js']
 
@@ -62,7 +64,7 @@ export const jellyfinAddressField = sdk.Value.text({
 })
 
 export const seerrMounts = sdk.Mounts.of().mountVolume({
-  volumeId: 'main',
+  volume: sdk.volumes.main,
   subpath: null,
   mountpoint: configDir,
   readonly: false,

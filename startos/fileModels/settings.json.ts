@@ -13,6 +13,7 @@ export const settingsJson = FileHelper.json(
   z.looseObject({
     main: z.looseObject({
       apiKey: z.string().catch(''),
+      applicationUrl: z.string().catch(''),
       versionCheck: z.boolean().catch(true),
     }),
     public: z.looseObject({

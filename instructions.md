@@ -3,10 +3,14 @@
 ## Documentation
 
 - [Using Seerr](https://github.com/seerr-team/seerr/tree/develop/docs/using-seerr) — the upstream guide to Seerr's settings, users, requests and notification agents.
+- [Media server settings](https://github.com/seerr-team/seerr/blob/develop/docs/using-seerr/settings/mediaserver.mdx) — Seerr's Jellyfin settings.
+- [Adding users](https://github.com/seerr-team/seerr/blob/develop/docs/using-seerr/users/adding-users.mdx) — importing Jellyfin users and creating local ones.
 
 ## What you get on StartOS
 
 Seerr works with a Jellyfin server, either on this StartOS or on another one. Anyone with a Seerr account can browse every movie and TV show on TMDB and request what they want. You approve requests, and Seerr marks a request available once the title shows up in a Jellyfin library. Seerr doesn't download anything itself. With Radarr (movies) or Sonarr (TV) on this server, it sends approved requests to them to download; without them, you add the requested title to Jellyfin yourself.
+
+Seerr fetches movie and show details from TMDB, and sends notifications to the services you connect, from this server. If you publish Seerr through a tunnel to keep your home IP private, send Seerr's outbound traffic through that tunnel too; otherwise TMDB and those services still see your home IP. If you use the tunnel for another reason, such as a port your router can't forward, there's nothing to change.
 
 ## Getting set up
 
@@ -14,9 +18,9 @@ Seerr works with a Jellyfin server, either on this StartOS or on another one. An
 2. Run **Connect Jellyfin**.
    - Under **Jellyfin Server**, keep **This server**, or choose **Another server** and give its address. For Jellyfin on another StartOS, open Jellyfin's interface on that server, copy its HTTPS LAN address, and replace the `.local` name with that server's IP address, for example `https://192.168.1.50:49193`. Give that server a fixed IP address in your router so the address keeps working. Then download that server's Root CA from **About this Server** on that server, open the file in a text editor such as TextEdit or Notepad, and paste all of it into **Root CA**. An address with a public certificate, such as a domain of your own, needs no Root CA. An `http://` address also works, but sends everyone's Jellyfin password unencrypted.
    - Enter your own Jellyfin administrator username and password. That account becomes Seerr's owner.
-3. Start Seerr, open the **Web UI**, and sign in with the same Jellyfin account.
-4. In Seerr, open **Settings → General** and set **Application URL** to the address you use to reach Seerr. Notification links point there.
-5. Open **Settings → Jellyfin** and set **External URL** to the address people use to open Jellyfin, so **Play on Jellyfin** links work.
+3. Run **Set Primary URL** and pick the address you and your users normally open Seerr at, for example a domain of your own. Links in Seerr's notifications and emails point there, and **Open UI** opens it. If people reach Seerr at an address StartOS doesn't list, such as a domain behind a proxy of your own, skip this step, dismiss its task, and set **Application URL** under **Settings → General** in Seerr instead.
+4. Start Seerr, open the **Web UI**, and sign in with the same Jellyfin account.
+5. In Seerr, open **Settings → Jellyfin** and set **External URL** to the address people use to open Jellyfin, so **Play on Jellyfin** links work.
 
 The Jellyfin server you choose can't be changed later. Moving Seerr to a different Jellyfin server means uninstalling and setting it up again. For Jellyfin on another server, if that server's IP address, Jellyfin's port there, or that server's Root CA changes, stop Seerr and run **Update Jellyfin Address**.
 
@@ -62,7 +66,7 @@ A library you add to Jellyfin later stays off in Seerr until you open **Settings
 
 ## Limitations
 
-- Email settings come from **Configure SMTP**. Changes made under **Settings → Notifications → Email** in Seerr are replaced the next time Seerr starts.
+- Email settings come from **Configure SMTP**, and **Application URL** from **Set Primary URL** once you've chosen an address there. Changes made to them under **Settings → Notifications → Email** or **Settings → General** in Seerr are replaced the next time Seerr starts. **Set Primary URL** offers only the addresses StartOS lists for Seerr, so an address of your own set in Seerr stays only while no address is chosen.
 - **Connect Radarr and Sonarr** connects the apps on this server only. Radarr or Sonarr elsewhere, or a second one for 4K, are added under **Settings → Services** in Seerr.
 - Jellyfin on another server can't be reached by a `.local` name or a Tor address.
 - Uninstalling Seerr deletes the API key it created in Jellyfin. If Jellyfin can't be reached at the time, the key stays: delete the API key named **Seerr** in Jellyfin's dashboard.

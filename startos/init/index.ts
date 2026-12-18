@@ -6,6 +6,7 @@ import { setInterfaces } from '../interfaces'
 import { sdk } from '../sdk'
 import { revokeJellyfinKey, revokeNtfyPublisher } from '../utils'
 import { versionGraph } from '../versions'
+import { primaryUrlTask } from './primaryUrlTask'
 import { seedStore } from './seedStore'
 import { suggestSmtp } from './suggestSmtp'
 import { watchSetup } from './watchSetup'
@@ -16,6 +17,7 @@ export const init = sdk.setupInit(
   seedStore,
   setInterfaces,
   actions,
+  primaryUrlTask,
   dependencies,
   watchSetup,
   suggestSmtp,

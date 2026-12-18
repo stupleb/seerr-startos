@@ -77,6 +77,11 @@ const dict = {
   'Seerr doesn’t trust that server’s certificate. Paste its Root CA, which for another StartOS is under About this Server on that server': 73,
   'Nothing answered at that address. Check it, and that Jellyfin is running there': 74,
   'That address doesn’t answer like a Jellyfin server': 75,
+  'Set Primary URL': 76,
+  'Choose the address Seerr puts in the links in its notifications and emails, such as password resets. A running Seerr restarts to apply it.': 77,
+  'Primary URL': 78,
+  'Pick the address you and your users normally open Seerr at.': 79,
+  'Choose the address Seerr puts in the links in its notifications and emails': 80,
 } as const
 
 /**

@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.5.2:1',
+  version: '3.5.2:2',
   releaseNotes: {
     en_US:
-      'Fixes Seerr not starting while connected to current Radarr or Sonarr, and Connect Radarr and Sonarr failing with them. Requires Radarr 6.4.4.10685:6 or later and Sonarr 4.0.20.3014:7 or later.',
+      'Adds Set Primary URL, which chooses the address Seerr puts in the links in its notifications and emails, and the one Open UI opens. Once you’ve run it, Seerr’s Application URL setting follows the chosen address.',
     es_ES:
-      'Corrige que Seerr no arranque mientras está conectado a las versiones actuales de Radarr o Sonarr, y que «Conectar Radarr y Sonarr» falle con ellas. Requiere Radarr 6.4.4.10685:6 o posterior y Sonarr 4.0.20.3014:7 o posterior.',
+      'Añade Establecer URL principal, que elige la dirección que Seerr pone en los enlaces de sus avisos y correos, y la que abre Abrir UI. Una vez ejecutada, el ajuste URL de la aplicación de Seerr sigue la dirección elegida.',
     de_DE:
-      'Behebt, dass Seerr nicht startet, solange es mit aktuellen Versionen von Radarr oder Sonarr verbunden ist, und dass „Radarr und Sonarr verbinden“ mit ihnen fehlschlägt. Erfordert Radarr 6.4.4.10685:6 oder neuer und Sonarr 4.0.20.3014:7 oder neuer.',
+      'Neu ist „Primäre URL festlegen“: Damit wählst du die Adresse, die Seerr in den Links seiner Benachrichtigungen und E-Mails verwendet und die „UI öffnen“ aufruft. Sobald du „Primäre URL festlegen“ ausgeführt hast, folgt Seerrs Einstellung „Anwendung URL“ der gewählten Adresse.',
     pl_PL:
-      'Naprawia błąd, przez który Seerr nie uruchamiał się, gdy był połączony z aktualnymi wersjami Radarr lub Sonarr, oraz niepowodzenie akcji „Połącz Radarr i Sonarr” z tymi wersjami. Wymaga Radarr 6.4.4.10685:6 lub nowszego oraz Sonarr 4.0.20.3014:7 lub nowszego.',
+      'Dodaje akcję „Ustaw główny URL”, która wybiera adres używany przez Seerr w linkach w powiadomieniach i e-mailach oraz otwierany przez „Otwórz UI”. Po jej uruchomieniu ustawienie „URL aplikacji” w Seerr podąża za wybranym adresem.',
     fr_FR:
-      'Corrige Seerr qui ne démarrait pas lorsqu’il était connecté aux versions actuelles de Radarr ou Sonarr, ainsi que l’action « Connecter Radarr et Sonarr » qui échouait avec ces versions. Nécessite Radarr 6.4.4.10685:6 ou une version ultérieure et Sonarr 4.0.20.3014:7 ou une version ultérieure.',
+      'Ajoute « Définir l’URL principale », qui choisit l’adresse que Seerr met dans les liens de ses notifications et e-mails, et celle qu’ouvre « Ouvrir UI ». Une fois l’action exécutée, le réglage « URL de l’application » de Seerr suit l’adresse choisie.',
   },
   migrations: {
     up: async ({ effects }) => {},

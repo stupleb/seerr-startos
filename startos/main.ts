@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises'
+import { primaryUrl } from './actions/setPrimaryUrl'
 import { settingsJson } from './fileModels/settings.json'
 import { storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
@@ -40,8 +41,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const local = store?.remoteJellyfin
     ? null
     : await jellyfinBridgeAddress(effects).const()
+  const url = await primaryUrl.bestUsable(effects).const()
   await settingsJson.merge(effects, {
-    main: { versionCheck: false },
+    main: {
+      versionCheck: false,
+      ...(url && { applicationUrl: url.replace(/\/+$/, '') }),
+    },
     ...(local && {
       jellyfin: { ...splitAddress(local), useSsl: false, urlBase: '' },
     }),
