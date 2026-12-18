@@ -1,9 +1,10 @@
+import { primaryUrl } from './actions/setPrimaryUrl'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { uiPort } from './utils'
+import { uiHostId, uiInterfaceId, uiPort } from './utils'
 
 export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
-  const multi = sdk.MultiHost.of(effects, 'main')
+  const multi = sdk.MultiHost.of(effects, uiHostId)
   const origin = await multi.bindPort(uiPort, {
     protocol: 'http',
     preferredExternalPort: 80,
@@ -11,7 +12,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
 
   const ui = sdk.createInterface(effects, {
     name: i18n('Web UI'),
-    id: 'ui',
+    id: uiInterfaceId,
     description: i18n(
       'Browse movies and shows, make requests, and manage Seerr',
     ),
@@ -21,6 +22,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
     username: null,
     path: '',
     query: {},
+    preferredLauncherAddress: await primaryUrl.bestUsable(effects).const(),
   })
 
   return [await origin.export([ui])]

@@ -13,9 +13,8 @@ Confirm the tag exists for `linux/amd64` and `linux/arm64` before pinning it.
 
 ## Applying the bump
 
-1. Set `images.seerr.source.dockerTag` to `ghcr.io/seerr-team/seerr:<tag>`.
-2. Set `startos/versions/current.ts` to `<version>:0`, without the `v`, and write release notes per the workspace's release-note rules. When the version already there has an `up` that does work, first move it into its own file under `startos/versions/` and list it in `other` in `index.ts`.
-3. Diff what the package depends on between the two tags:
+1. Set `images.seerr.source.dockerTag` to `ghcr.io/seerr-team/seerr:<tag>`. The package version is the tag without its `v`.
+2. Diff what the package depends on between the two tags:
 
    ```bash
    git -C <seerr clone> diff <old>..<new> -- Dockerfile package.json \
@@ -32,5 +31,3 @@ Confirm the tag exists for `linux/amd64` and `linux/arm64` before pinning it.
    - Connect and Disconnect ntfy depend on `GET`/`POST /settings/notifications/ntfy` replacing the whole agent, and on the ntfy option names `url`, `topic`, `authMethodToken`, `token`, `authMethodUsernamePassword`.
    - Connect Radarr and Sonarr depends on `GET`/`POST /settings/radarr` and `/settings/sonarr` returning servers with `id`, `isDefault` and `is4k`, on `POST` accepting the fields `connect()` in `startos/actions/connectArrs.ts` sends and returning the new server's `id`, and on `DELETE /settings/{radarr,sonarr}/:id`. `main.ts` depends on each `radarr`/`sonarr` entry in `settings.json` keeping `id`, `hostname`, `port`, `apiKey`, `useSsl` and `baseUrl`.
    - `startos/fileModels/settings.json.ts` depends on the `settings.json` keys it models, including the email agent's option names.
-
-4. Build, install over an existing instance, and check that it starts healthy, a Jellyfin sign-in works, a request reaches ntfy, an approved movie request reaches Radarr and a TV request reaches Sonarr, and **Configure SMTP** still delivers a test email. For a change to the setup or Jellyfin routes, also set up a fresh install with Jellyfin on another server and run **Update Jellyfin Address** on it.
